@@ -1,0 +1,15 @@
+
+# IntelliJ
+.idea/
+*.iml
+
+# Maven
+target/
+
+# Database credentials
+src/main/resources/application.properties
+
+# Environment files
+.env
+.env.*
+
