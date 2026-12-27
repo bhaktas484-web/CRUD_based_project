@@ -11,15 +11,17 @@ import java.util.Optional;
 public class StudentService {
     private StudentRepository studentRepository;
      StudentService(StudentRepository studentRepository){
+
          this.studentRepository=studentRepository;
      }
 
      public Student createStudent(Student studentDetails){
-         Student StudentRes = studentRepository.save(studentDetails);
-         return StudentRes;
+         studentDetails.setDeleted(false);
+         Student studentResp = studentRepository.save(studentDetails);
+         return studentResp;
      }
     public Student getStudent(Long id){
-         Optional<Student> StudentRes = studentRepository.findById(id);
+         Optional<Student> StudentRes = studentRepository.findByIdAndDeletedIsFalse(id);
          if(StudentRes.isPresent()){
              return StudentRes.get();
          }
@@ -27,23 +29,23 @@ public class StudentService {
     }
 
     public List<Student> getAllStudent(){
-        List<Student> StudentRes = studentRepository.findAll();
+        List<Student> StudentRes = studentRepository.findByDeletedIsFalse();
 
         return StudentRes;
     }
 
     public Student updateStudent(Long id,Student studentDet){
-        Optional<Student> StudentRes = studentRepository.findById(id);
+        Optional<Student> StudentRes = studentRepository.findByIdAndDeletedIsFalse(id);
         if(StudentRes.isEmpty()){
             return null;
         }
         Student studentToSave = StudentRes.get();
-
         studentToSave.setName(studentDet.getName());
         studentToSave.setRoll(studentDet.getRoll());
         studentToSave.setSubject(studentDet.getSubject());
         studentToSave.setEmail(studentDet.getEmail());
         studentToSave.setAge(studentDet.getAge());
+        studentToSave.setDeleted(false);
 
         return studentRepository.save(studentToSave);
 
@@ -54,6 +56,20 @@ public class StudentService {
         if(!isStudent) return false;
 
         studentRepository.deleteById(id);
+
+        return true;
+    }
+    public Boolean deleteStudentSoftly(Long id) {
+        Optional<Student> existingStudent =
+                studentRepository.findByIdAndDeletedIsFalse(id);
+
+        if(existingStudent.isEmpty()) {
+            return false;
+        }
+
+        Student studentToSave = existingStudent.get();
+        studentToSave.setDeleted(true);
+        studentRepository.save(studentToSave);
 
         return true;
     }
