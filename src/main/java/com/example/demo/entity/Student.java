@@ -13,7 +13,15 @@ public class Student {
     private String email;
     private int age;
     private String subject;
+    private Boolean deleted;
 
+    public Boolean getDeleted() {
+        return deleted;
+    }
+
+    public void setDeleted(Boolean deleted) {
+        this.deleted = deleted;
+    }
     public String getEmail() {
         return email;
     }
